@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>💝 My Special Valentine 💝</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    canvas#bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .container {
+      text-align: center;
+      z-index: 10;
+      position: relative;
+      padding: 2rem 1.5rem;
+      background: rgba(255,255,255,0.18);
+      border-radius: 1.5rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+      max-width: 95%;
+      margin: 1rem;
+      animation: float 7s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3rem, 12vw, 5.5rem);
+      margin-bottom: 0.5rem;
+      color: #ff4d6d;
+      text-shadow: 0 0 20px #ff4d6d88;
+      line-height: 1.1;
+    }
+
+    p {
+      font-size: clamp(1.1rem, 4vw, 1.4rem);
+      margin: 1rem 0;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.4);
+      line-height: 1.5;
+    }
+
+    .buttons {
+      margin-top: 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    button {
+      padding: 1rem 3rem;
+      font-size: clamp(1.2rem, 5vw, 1.4rem);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.25);
+      min-height: 3.5rem; /* Good tap target */
+      touch-action: manipulation;
+    }
+
+    #yes {
+      background: #ff4d6d;
+      color: white;
+    }
+
+    #yes:hover, #yes:active {
+      transform: scale(1.08);
+      background: #ff3366;
+    }
+
+    #no {
+      background: #fff;
+      color: #ff4d6d;
+    }
+
+    #no:hover, #no:active {
+      background: #ffe6ea;
+      transform: translateX(20px);
+    }
+
+    .heart {
+      position: absolute;
+      font-size: clamp(1.5rem, 5vw, 2.5rem);
+      pointer-events: none;
+      animation: rise 6s linear forwards;
+      z-index: 5;
+    }
+
+    @keyframes rise {
+      0% { transform: translateY(110vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-30vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Larger screens enhancements (mobile-first) */
+    @media (min-width: 768px) {
+      .container {
+        max-width: 700px;
+        padding: 3rem 4rem;
+      }
+
+      .buttons {
+        flex-direction: row;
+        justify-content: center;
+        gap: 2rem;
+      }
+
+      button {
+        padding: 1.2rem 4rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .container {
+        max-width: 850px;
+      }
+
+      h1 {
+        font-size: clamp(5rem, 10vw, 7rem);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bg"></canvas>
+
+  <div class="container">
+    <h1>Hey Baby 💕</h1>
+    <p>Every time I hear that catchy "this song"... it reminds me of you 😊</p>
+    <p>So... will you be my Valentine this year? 💖</p>
+
+    <div class="buttons">
+      <button id="yes">Yes! 💘</button>
+      <button id="no">No 😔</button>
+    </div>
+  </div>
+
+  <audio id="music" loop>
+    <!-- Swap with your romantic/lalala track (mp3) -->
+    <source src="song.mp3" type="audio/mpeg">
+    Your browser doesn't support the audio element.
+  </audio>
+
+  <script>
+    const audio = document.getElementById('music');
+    // Auto-play often blocked → trigger on first interaction
+    document.body.addEventListener('click', () => audio.play().catch(() => {}), {once: true});
+
+    // Floating hearts (less frequent on mobile for performance)
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.innerHTML = Math.random() > 0.5 ? '❤️' : '💖';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = (Math.random() * 4 + 5) + 's';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 8000);
+    }
+    setInterval(createHeart, 600); // Slower interval = better perf on phones
+
+    // Soundwave visualizer - optimized scale
+    const canvas = document.getElementById('bg');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    let time = 0;
+    function drawWave() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = 'rgba(255, 77, 109, 0.5)';
+      ctx.lineWidth = 3;
+
+      const amplitude = Math.min(canvas.width * 0.15, 120); // Caps amplitude for small screens
+
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height / 2);
+        for (let x = 0; x < canvas.width; x += 4) {
+          const y = Math.sin(x * 0.008 + time + i * 2.5) * amplitude * (0.8 + Math.sin(time * 1.5) * 0.2) + canvas.height / 2;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Small glowing hearts on wave
+      ctx.fillStyle = '#ffffff';
+      for (let x = 0; x < canvas.width; x += 100) {
+        const y = Math.sin(x * 0.008 + time) * amplitude * 0.7 + canvas.height / 2;
+        const radius = 8 + Math.sin(time * 6 + x * 0.01) * 4;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      time += 0.04;
+      requestAnimationFrame(drawWave);
+    }
+    drawWave();
+
+    // Interactions
+    document.getElementById('yes').onclick = () => {
+      alert("Yayyyy! 💖💖💖 I love you so much BABY ! Let's make this Valentine's unforgettable 😘");
+      for (let i = 0; i < 100; i++) createHeart(); // Big celebration!
+    };
+
+    document.getElementById('no').onclick = () => {
+      alert("Wait... you can't say no to this! 🥺💕 Try again hehe~");
+    };
+  </script>
+</body>
+</html>
